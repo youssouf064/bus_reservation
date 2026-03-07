@@ -9,7 +9,45 @@ from flask import Flask, render_template, request
 from flask import redirect
 import sqlite3
 import qrcode
+import sqlite3
 
+def init_db():
+    db = sqlite3.connect("database.db")
+    cursor = db.cursor()
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS users(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT,
+        password TEXT
+    )
+    """)
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS bus(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        depart TEXT,
+        arrivee TEXT,
+        date TEXT,
+        places INTEGER,
+        prix INTEGER
+    )
+    """)
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS reservation(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nom TEXT,
+        bus_id INTEGER,
+        numero_billet TEXT,
+        user_id INTEGER
+    )
+    """)
+
+    db.commit()
+    db.close()
+
+init_db()
 app = Flask(__name__)
 app.secret_key = "secret123"
 def get_db():
