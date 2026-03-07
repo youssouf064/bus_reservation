@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Gestion des bus</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h2>Dashboard Admin</h2>
+
+    <h3>Ajouter un bus</h3>
+    <form method="post" action="/add_bus">
+       <input type="text" name="depart" placeholder="Ville départ" required>
+<input type="text" name="arrivee" placeholder="Ville arrivée" required>
+<input type="date" name="date" required>
+<input type="number" name="places" placeholder="Places" required>
+
+<input type="number" name="prix" placeholder="Prix (MRU)" required>
+
+<button type="submit">Ajouter Bus</button>
+    </form>
+    
+    <h3>Liste des bus</h3>
+
+    {% for b in bus %}
+        <p>
+            {{ b[1] }} → {{ b[2] }} | {{ b[3] }} | Places : {{ b[4] }}
+            <a href="/delete_bus/{{ b[0] }}">❌ Supprimer</a>
+        </p>
+    {% endfor %}
+
+    <br>
+    <a href="/">Retour à la réservation</a>
+</div>
+
+</body>
+</html>

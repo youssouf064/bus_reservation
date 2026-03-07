@@ -1,0 +1,8 @@
+<h2>Mes billets</h2>
+{% for r in reservations %}
+<p>
+Billet : {{ r[3] }} | Bus : {{ r[2] }}
+</p>
+{% endfor %}
+
+<a href="/">Retour</a>
