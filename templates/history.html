@@ -1,5 +1,6 @@
 <h2>Mes billets</h2>
 {% for r in reservations %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <p>
 Billet : {{ r[3] }} | Bus : {{ r[2] }}
 </p>

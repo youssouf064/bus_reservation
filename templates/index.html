@@ -4,6 +4,10 @@
 {% block content %}
 <h2>Liste des bus</h2>
 {% for b in bus %}
+<head>
+    <title>SEME TRANSPORT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
     <p>{{ b[1] }} → {{ b[2] }} | Date : {{ b[3] }} | Places : {{ b[4] }}
     <form method="POST" action="/reserve">
         <input type="hidden" name="bus_id" value="{{ b[0] }}">
