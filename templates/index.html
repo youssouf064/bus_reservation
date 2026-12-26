@@ -1,60 +1,225 @@
 {% extends "base.html" %}
 
-{% block title %}Accueil{% endblock %}
+{% block title %}Accueil - SEME TRANSPORT{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
+<style>
+.seat-selection { margin: 18px 0; }
+.seat-selection h4 { margin-bottom: 12px; }
+.seat-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; font-size: 12px; }
+.seat-grid { display: grid; grid-template-columns: repeat(5, minmax(35px, 1fr)); gap: 9px; padding: 14px; background: #f5f6f8; border-radius: 12px; }
+.seat { min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 7px; font-size: 13px; font-weight: 700; }
+.occupied-seat { background: #f5c6ca; color: #a51d29; cursor: not-allowed; }
+.seat-option { cursor: pointer; }
+.seat-option input { position: absolute; opacity: 0; pointer-events: none; }
+.seat-option span { width: 100%; min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #d8f3e5; color: #176b45; border: 2px solid transparent; }
+.seat-option input:checked + span { background: #2878d0; color: white; border-color: #174e8a; }
+.seat-option input:focus-visible + span { outline: 3px solid #222; outline-offset: 2px; }
+</style>
 
-<h2 class="mb-4">🚍 Bus disponibles</h2>
 
-<div class="row">
+<div class="home-page">
 
-{% for b in bus %}
+    <section class="home-hero">
+        <div class="hero-content">
+            <span class="hero-tag">SEME TRANSPORT</span>
+            <h1>Voyagez en toute tranquillité.</h1>
+            <p>Réservez votre billet de bus simplement et préparez votre prochain voyage.</p>
+            <a href="#bus-disponibles" class="hero-button">Découvrir les voyages</a>
+        </div>
+        <div class="hero-decoration">🚌</div>
+    </section>
 
-<div class="col-md-4 mb-4">
+    <section class="search-section">
+        <div class="search-heading">
+            <h2>Où souhaitez-vous aller ?</h2>
+            <p>Recherchez votre prochain trajet.</p>
+        </div>
 
-<div class="card shadow-sm border-0 p-3">
+        <div class="search-fields">
+            <div class="search-field">
+                <label for="search-depart">Ville de départ</label>
+                <input type="text" id="search-depart" placeholder="Ex : Nouakchott">
+            </div>
 
-<h5 class="card-title">
-{{ b[1] }} → {{ b[2] }}
-</h5>
+            <div class="search-field">
+                <label for="search-arrivee">Destination</label>
+                <input type="text" id="search-arrivee" placeholder="Ex : Nouadhibou">
+            </div>
 
-<p>Date : {{ b[3] }}</p>
+            <div class="search-field">
+                <label for="search-date">Date du voyage</label>
+                <input type="date" id="search-date">
+            </div>
 
-<p>Places disponibles : {{ b[4] }}</p>
+            <button type="button" id="search-button" class="search-button">
+                Rechercher
+            </button>
+        </div>
+    </section>
 
-<p class="fw-bold text-danger">{{ b[5] }} MRU</p>
+    <section class="bus-section" id="bus-disponibles">
+        <div class="bus-section-heading">
+            <div>
+                <span class="section-tag">NOS DESTINATIONS</span>
+                <h2>Voyages disponibles</h2>
+                <p>Choisissez votre trajet et réservez votre place.</p>
+            </div>
+            <span class="bus-count">{{ bus|length }} trajet(s)</span>
+        </div>
 
-<form method="POST" action="/reserve">
+        <div class="bus-grid" id="bus-grid">
 
-<input type="hidden" name="bus_id" value="{{ b[0] }}">
+            {% for b in bus %}
+            <article class="bus-card-modern"
+                     data-depart="{{ b[1]|lower }}"
+                     data-arrivee="{{ b[2]|lower }}"
+                     data-date="{{ b[3] }}">
 
-<input 
-type="text"
-name="nom"
-class="form-control mb-2"
-placeholder="Votre nom"
-required>
+                <div class="bus-card-top">
+                    <span class="bus-label">TRAJET DISPONIBLE</span>
+                    <span class="bus-icon">🚌</span>
+                </div>
 
-<button class="btn btn-danger w-100">
+                <div class="route-display">
+                    <div>
+                        <span class="route-caption">DÉPART</span>
+                        <h3>{{ b[1] }}</h3>
+                    </div>
 
-Réserver
+                    <div class="route-arrow">→</div>
 
-</button>
+                    <div class="route-destination">
+                        <span class="route-caption">ARRIVÉE</span>
+                        <h3>{{ b[2] }}</h3>
+                    </div>
+                </div>
 
-</form>
+                <div class="bus-details">
+                    <div class="bus-detail">
+                        <span>📅 Date du voyage</span>
+                        <strong>{{ b[3] }}</strong>
+                    </div>
+
+                    <div class="bus-detail">
+                        <span>💺 Places disponibles</span>
+                        <strong>{{ b[4] }}</strong>
+                    </div>
+                </div>
+
+                <div class="bus-card-bottom">
+                    <div class="bus-price">
+                        <span>Prix du billet</span>
+                        <strong>{{ b[5] }} <small>MRU</small></strong>
+                    </div>
+
+                    {% if b[4] > 0 %}
+                    <span class="availability available">Disponible</span>
+                    {% else %}
+                    <span class="availability full">Complet</span>
+                    {% endif %}
+                </div>
+
+                {% if b[4] > 0 %}
+                <form method="POST" action="/reserve" class="reservation-form">
+                    <input type="hidden" name="bus_id" value="{{ b[0] }}">
+
+                    <div class="seat-selection">
+                        <h4>Choisissez votre siège</h4>
+
+                        <div class="seat-legend">
+                            <span>🟩 Disponible</span>
+                            <span>🟥 Occupé</span>
+                            <span>🟦 Sélectionné</span>
+                        </div>
+
+                        <div class="seat-grid">
+                            {% for numero in range(1, (b[6] or 0) + 1) %}
+                                {% if numero in sieges_occupes.get(b[0], []) %}
+                                    <span class="seat occupied-seat">{{ numero }}</span>
+                                {% else %}
+                                    <label class="seat seat-option">
+                                        <input type="radio" name="siege" value="{{ numero }}" required>
+                                        <span>{{ numero }}</span>
+                                    </label>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <input type="text" name="nom" placeholder="Votre nom complet" required>
+                    <button type="submit">Réserver ma place →</button>
+                </form>
+                {% else %}
+                <button type="button" class="reservation-disabled" disabled>
+                    Aucune place disponible
+                </button>
+                {% endif %}
+
+            </article>
+            {% else %}
+            <div class="empty-bus">
+                <div>🚌</div>
+                <h3>Aucun voyage disponible</h3>
+                <p>Les prochains trajets seront affichés ici.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <div id="no-search-result" class="empty-bus" hidden>
+            <div>🔎</div>
+            <h3>Aucun trajet trouvé</h3>
+            <p>Essayez avec une autre ville ou une autre date.</p>
+        </div>
+
+    </section>
 
 </div>
 
-</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const departInput = document.getElementById("search-depart");
+    const arriveeInput = document.getElementById("search-arrivee");
+    const dateInput = document.getElementById("search-date");
+    const searchButton = document.getElementById("search-button");
+    const cards = document.querySelectorAll(".bus-card-modern");
+    const noResult = document.getElementById("no-search-result");
 
-{% endfor %}
+    function filterBuses() {
+        const depart = departInput.value.trim().toLowerCase();
+        const arrivee = arriveeInput.value.trim().toLowerCase();
+        const date = dateInput.value;
 
-</div>
+        let visibleCount = 0;
 
-</div>
+        cards.forEach(function (card) {
+            const cardDepart = card.dataset.depart || "";
+            const cardArrivee = card.dataset.arrivee || "";
+            const cardDate = card.dataset.date || "";
+
+            const matchesDepart = !depart || cardDepart.includes(depart);
+            const matchesArrivee = !arrivee || cardArrivee.includes(arrivee);
+            const matchesDate = !date || cardDate.substring(0, 10) === date;
+
+            const visible = matchesDepart && matchesArrivee && matchesDate;
+
+            card.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        noResult.hidden = visibleCount > 0 || cards.length === 0;
+    }
+
+    searchButton.addEventListener("click", filterBuses);
+    departInput.addEventListener("input", filterBuses);
+    arriveeInput.addEventListener("input", filterBuses);
+    dateInput.addEventListener("change", filterBuses);
+});
+</script>
 
 {% endblock %}
-
-

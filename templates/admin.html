@@ -25,7 +25,9 @@
     {% for b in bus %}
         <p>
             {{ b[1] }} → {{ b[2] }} | {{ b[3] }} | Places : {{ b[4] }}
-            <a href="/delete_bus/{{ b[0] }}">❌ Supprimer</a>
+            <form method="POST" action="/delete_bus/{{ b[0] }}" style="display:inline;">
+                <button type="submit">❌ Supprimer</button>
+            </form>
         </p>
     {% endfor %}
 

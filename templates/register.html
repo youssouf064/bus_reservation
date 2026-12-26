@@ -1,8 +1,91 @@
-<h2>Inscription</h2>
-<form method="post">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <input type="text" name="username" placeholder="Nom utilisateur" required>
-    <input type="password" name="password" placeholder="Mot de passe" required>
-    <button type="submit">S'inscrire</button>
-</form>
-<a href="/login">Se connecter</a>
+{% extends "base.html" %}
+
+{% block title %}Inscription | SEME TRANSPORT{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+
+    <div class="auth-presentation">
+        <div class="presentation-content">
+            <span class="presentation-tag">REJOIGNEZ-NOUS</span>
+            <h1>Voyagez autrement avec SEME TRANSPORT.</h1>
+            <p>Créez votre compte pour profiter d'une expérience de réservation simple et pratique.</p>
+
+            <div class="presentation-feature">
+                <span>✓</span> Créez votre espace personnel
+            </div>
+            <div class="presentation-feature">
+                <span>✓</span> Réservez vos places facilement
+            </div>
+            <div class="presentation-feature">
+                <span>✓</span> Retrouvez vos billets à tout moment
+            </div>
+        </div>
+        <div class="presentation-decoration">SEME</div>
+    </div>
+
+    <div class="auth-form-section">
+        <div class="auth-card">
+            <div class="auth-mobile-logo">S</div>
+
+            <span class="auth-subtitle">NOUVEAU CLIENT</span>
+            <h2>Créer un compte</h2>
+            <p class="auth-description">Rejoignez notre communauté de voyageurs.</p>
+
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-group">
+                    <label for="username">Nom d'utilisateur</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Choisissez un nom d'utilisateur"
+                        autocomplete="username"
+                        minlength="3"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Choisissez un mot de passe"
+                            autocomplete="new-password"
+                            minlength="6"
+                            required
+                        >
+                        <button type="button" class="toggle-password"
+                                onclick="togglePassword('password', this)">
+                            Afficher
+                        </button>
+                    </div>
+                    <small class="field-hint">6 caractères minimum.</small>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Créer mon compte <span>→</span>
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Vous avez déjà un compte ?
+                <a href="{{ url_for('login') }}">Se connecter</a>
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function togglePassword(id, button) {
+    const field = document.getElementById(id);
+    const visible = field.type === "password";
+    field.type = visible ? "text" : "password";
+    button.textContent = visible ? "Masquer" : "Afficher";
+}
+</script>
+{% endblock %}

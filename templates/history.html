@@ -1,9 +1,174 @@
-<h2>Mes billets</h2>
-{% for r in reservations %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-<p>
-Billet : {{ r[3] }} | Bus : {{ r[2] }}
-</p>
-{% endfor %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes billets - SEME TRANSPORT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-<a href="/">Retour</a>
+    <style>
+        .history-container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .history-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .ticket-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+            border-left: 5px solid #d62936;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+
+        .ticket-route {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .ticket-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .ticket-details p {
+            margin: 5px 0;
+        }
+
+        .ticket-label {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .ticket-value {
+            font-weight: bold;
+        }
+
+        .ticket-number {
+            color: #d62936;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 18px;
+            background: #d62936;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .empty-history {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="history-container">
+
+    <div class="history-title">
+        <h2>Mes billets</h2>
+        <p>SEME TRANSPORT - Historique de vos réservations</p>
+    </div>
+
+    {% if reservations %}
+
+        {% for r in reservations %}
+        <div class="ticket-card">
+
+            <div class="ticket-header">
+                <strong>SEME TRANSPORT</strong>
+                <span class="ticket-number">
+                    Billet : {{ r[3] }}
+                </span>
+            </div>
+
+            <div class="ticket-route">
+                {% if r[5] and r[6] %}
+                    {{ r[5] }} → {{ r[6] }}
+                {% else %}
+                    Trajet historique indisponible
+                {% endif %}
+            </div>
+
+            <div class="ticket-details">
+
+                <div>
+                    <p class="ticket-label">Voyageur</p>
+                    <p class="ticket-value">{{ r[1] }}</p>
+                </div>
+
+                <div>
+                    <p class="ticket-label">Numéro de siège</p>
+                    <p class="ticket-value">
+                        {% if r[4] is not none %}
+                            Siège {{ r[4] }}
+                        {% else %}
+                            Non attribué
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="ticket-label">Date du voyage</p>
+                    <p class="ticket-value">
+                        {{ r[7] if r[7] else "Non disponible" }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="ticket-label">Prix</p>
+                    <p class="ticket-value">
+                        {{ r[8] if r[8] is not none else "Non disponible" }}
+                        {% if r[8] is not none %} MRU{% endif %}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="ticket-label">Identifiant du bus</p>
+                    <p class="ticket-value">{{ r[2] }}</p>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-history">
+            <h3>Aucun billet pour le moment</h3>
+            <p>Vos réservations apparaîtront ici.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="/" class="back-link">← Retour à l'accueil</a>
+
+</div>
+
+</body>
+</html>
