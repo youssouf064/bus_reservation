@@ -55,6 +55,47 @@ def init_db():
     )
     """)
 
+    # Migration automatique : capacité des bus et sièges
+    bus_columns = [
+        row[1] for row in cursor.execute(
+            "PRAGMA table_info(bus)"
+        ).fetchall()
+    ]
+
+    if "capacite" not in bus_columns:
+        cursor.execute(
+            "ALTER TABLE bus ADD COLUMN capacite INTEGER"
+        )
+
+    reservation_columns = [
+        row[1] for row in cursor.execute(
+            "PRAGMA table_info(reservation)"
+        ).fetchall()
+    ]
+
+    if "siege" not in reservation_columns:
+        cursor.execute(
+            "ALTER TABLE reservation ADD COLUMN siege INTEGER"
+        )
+
+    # Reconstitue la capacité initiale sans modifier les réservations.
+    cursor.execute("""
+        UPDATE bus
+        SET capacite = COALESCE(places, 0) + (
+            SELECT COUNT(*)
+            FROM reservation
+            WHERE reservation.bus_id = bus.id
+        )
+        WHERE capacite IS NULL
+    """)
+
+    # Empêche deux réservations d'avoir le même siège sur un bus.
+    cursor.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_siege_unique_par_bus
+        ON reservation(bus_id, siege)
+        WHERE siege IS NOT NULL
+    """)
+
     # Migration automatique des rôles
     columns = [
         row[1] for row in cursor.execute(
